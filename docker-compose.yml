@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: restock-postgres
+    environment:
+      POSTGRES_DB: restock_alert
+      POSTGRES_USER: restock_user
+      POSTGRES_PASSWORD: restock_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - restock-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: restock-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - restock-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: restock-backend
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://restock_user:restock_password@postgres:5432/restock_alert
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - restock-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: restock-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - restock-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  restock-network:
+    driver: bridge

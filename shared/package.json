@@ -1,0 +1,23 @@
+{
+  "name": "restock-alert-shared",
+  "version": "1.0.0",
+  "description": "Shared types and utilities for Restock Alert Service",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.2.2"
+  },
+  "keywords": [
+    "types",
+    "shared",
+    "restock-alert"
+  ],
+  "author": "Restock Alert Team",
+  "license": "MIT"
+}

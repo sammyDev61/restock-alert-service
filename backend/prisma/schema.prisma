@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  products Product[]
+  alerts   Alert[]
+
+  @@map("users")
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  url           String   @unique
+  name          String?
+  userId        String
+  isActive      Boolean  @default(true)
+  notifyEnabled Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  states     ProductState[]
+  alerts     Alert[]
+
+  @@map("products")
+}
+
+model ProductState {
+  id         String      @id @default(cuid())
+  productId  String
+  state      ProductStatus
+  confidence Float       @default(0.0)
+  checkedAt  DateTime    @default(now())
+  metadata   Json?       // Store additional crawling data
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_states")
+}
+
+model Alert {
+  id        String        @id @default(cuid())
+  productId String
+  userId    String
+  oldState  ProductStatus
+  newState  ProductStatus
+  sentAt    DateTime      @default(now())
+  emailSent Boolean       @default(false)
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("alerts")
+}
+
+enum ProductStatus {
+  IN_STOCK
+  OUT_OF_STOCK
+  UNKNOWN
+}
